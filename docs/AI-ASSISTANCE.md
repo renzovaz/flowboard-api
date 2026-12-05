@@ -5,7 +5,16 @@ Este documento registra, de forma transparente, como a Inteligência Artificial 
 ## Ferramenta
 
 - **Assistente:** Claude (Anthropic), via Claude Code.
-- **Período:** 18 a 30 de novembro de 2026.
+- **Período:** 18 a 30 de novembro de 2026, e 5 de dezembro de 2026 (atualização da composição da equipe e da documentação).
+
+## Equipe e responsabilidade por período
+
+| Período | Integrantes | Observação |
+|---|---|---|
+| 18/11/2026 a 04/12/2026 | Renzo Machado (`@renzovaz`) | Desenvolvimento **individual**, com o apoio de IA descrito abaixo. Todo o código, os releases `v1.0.0` e `v1.1.0`, os deploys e as evidências são deste período. |
+| desde 05/12/2026 | Renzo Machado, Eric Kelvin da Silva (`@kelvinrsss`) e Kaio Vinícius Aguiar França (`@KaioKaoz`) | Os dois novos integrantes entraram como colaboradores em 05/12/2026. Nenhuma atividade anterior foi atribuída a eles. |
+
+As atividades de cada integrante a partir de 05/12/2026 ficam registradas nos PRs e nas revisões feitos com a própria conta. Se um integrante usar IA na sua contribuição, esse uso deve ser registrado neste documento.
 
 ## Onde houve apoio da IA
 
@@ -15,7 +24,7 @@ Este documento registra, de forma transparente, como a Inteligência Artificial 
 | Planejamento técnico e arquitetura | elaboração das especificações e dos ADRs (`docs/decisions.md`) |
 | Implementação | geração do código C#, testes, workflows do GitHub Actions, Dockerfile, Compose e scripts |
 | Documentação | README e documentos em `docs/` |
-| Operação do repositório | branches, commits, Pull Requests, configuração de rulesets e releases, executados pelo assistente com autorização do responsável pelo projeto |
+| Operação do repositório | branches, commits, Pull Requests, configuração de rulesets e releases, executados pelo assistente com autorização do responsável pelo projeto. Em 05/12/2026, também o envio dos convites de colaboração e a exigência de 1 aprovação por PR. Os convites foram **aceitos pelos próprios integrantes**, com as suas contas |
 
 ## Responsabilidade humana
 

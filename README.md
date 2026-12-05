@@ -28,11 +28,13 @@ Projeto da disciplina **Integração DevOps** (Engenharia de Software). O objeti
 
 ## Integrantes
 
-| Nome | GitHub |
-|---|---|
-| Renzo Machado | [@renzovaz](https://github.com/renzovaz) |
+| Nome | GitHub | No projeto desde |
+|---|---|---|
+| Renzo Machado | [@renzovaz](https://github.com/renzovaz) | 25/11/2026 (criação do repositório) |
+| Eric Kelvin da Silva | [@kelvinrsss](https://github.com/kelvinrsss) | 05/12/2026 |
+| Kaio Vinícius Aguiar França | [@KaioKaoz](https://github.com/KaioKaoz) | 05/12/2026 |
 
-> O desenvolvimento foi **individual**. O repositório está preparado para um segundo integrante (`CONTRIBUTING.md`, `CODEOWNERS`, template de PR), sem simular colaborações que não existiram.
+> **Histórico da equipe.** Até 05/12/2026 o desenvolvimento foi **individual** (Renzo Machado): todos os commits, PRs, releases, deploys e evidências anteriores a essa data foram produzidos nesse período, com apoio de IA (ver [Créditos e transparência](#créditos-e-transparência)). Eric Kelvin da Silva e Kaio Vinícius Aguiar França entraram como colaboradores (permissão *Write*) em 05/12/2026. O histórico **não** foi reescrito e nenhuma contribuição anterior foi atribuída a eles. A partir dessa data, a participação de cada integrante fica registrada nos PRs e nas revisões feitos com a própria conta.
 
 ## A aplicação
 
@@ -161,7 +163,7 @@ dotnet test tests/FlowBoard.IntegrationTests # 32 testes (requer Docker)
 - **GitHub Flow:** a `main` está sempre implantável, e toda mudança entra por **Pull Request** a partir de `feature/*`, `fix/*`, `ci/*`, `docs/*` ou `chore/*`. Branches `demo/*` são demonstrações e **não** são mescladas.
 - **Conventional Commits** (`feat(api): ...`, `fix(domain): ...`), com descrição em português.
 - **Merge commit:** preserva os commits individuais e o "Merge pull request #N" no histórico.
-- **Ruleset da `main`:** PR obrigatório, checks `build-test`, `secret-scan` e `docker-build` obrigatórios, branch atualizada antes do merge, sem *force push*, sem exclusão e **sem bypass** (nem para o administrador).
+- **Ruleset da `main`:** PR obrigatório com **1 aprovação** de outra pessoa (desde 05/12/2026, ADR-028), checks `build-test`, `secret-scan` e `docker-build` obrigatórios, branch atualizada antes do merge, sem *force push*, sem exclusão e **sem bypass** (nem para o administrador).
 - **Tags `v*` imutáveis** (ruleset) e branches `demo/**` protegidas contra exclusão (preservação de evidências).
 - Issues e milestones (`v1.0.0`, `v1.1.0`) ligadas aos PRs (`Closes #N`).
 
