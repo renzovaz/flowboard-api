@@ -1,7 +1,10 @@
 # FlowBoard API — Documento de Evidências
 
 **Disciplina:** Integração DevOps — Engenharia de Software  
-**Integrante:** Renzo Machado ([@renzovaz](https://github.com/renzovaz)) — desenvolvimento individual  
+**Integrantes:**  
+Renzo Machado ([@renzovaz](https://github.com/renzovaz)), desde 25/11/2026 (criação do repositório)  
+Eric Kelvin da Silva ([@kelvinrsss](https://github.com/kelvinrsss)), desde 05/12/2026  
+Kaio Vinícius Aguiar França ([@KaioKaoz](https://github.com/KaioKaoz)), desde 05/12/2026  
 **Repositório:** https://github.com/renzovaz/flowboard-api  
 **Artefato:** `ghcr.io/renzovaz/flowboard-api` — versões `1.0.0` e `1.1.0`
 
@@ -28,9 +31,19 @@ C# 14 / **ASP.NET Core 10 (LTS)**, Entity Framework Core 10, **PostgreSQL 17**, 
 
 - **GitHub Flow:** `main` sempre implantável, branches `feature/*`, `fix/*`, `ci/*`, `docs/*` e `chore/*`, e integração exclusivamente por **Pull Request** com **merge commit**.
 - **Conventional Commits** (`feat(api): …`, `fix(data): …`), com issues e milestones ligadas aos PRs.
-- **Ruleset da `main`:** PR obrigatório, três checks obrigatórios (`build-test`, `secret-scan`, `docker-build`), branch atualizada antes do merge, sem *force push* e **sem bypass**.
+- **Ruleset da `main`:** PR obrigatório, três checks obrigatórios (`build-test`, `secret-scan`, `docker-build`), branch atualizada antes do merge, sem *force push* e **sem bypass**. Desde 05/12/2026 exige também **1 aprovação** de outra pessoa (ADR-028).
 - **Releases:** tags anotadas **SemVer** (`v1.0.0`, `v1.1.0`), imutáveis por ruleset.
-- **Números (25/11/2026):** 59 commits na `main` (antes deste documento), **14 PRs mesclados** (#15–#25, #28, #30, #31), 1 PR de demonstração fechado sem merge (#29) e 2 PRs do Dependabot fechados com justificativa (#26, #27).
+- **Números (05/12/2026, antes da entrada dos novos integrantes):** 61 commits na `main`, **15 PRs mesclados** (#15–#25, #28, #30–#32), 1 PR de demonstração fechado sem merge (#29) e 2 PRs do Dependabot fechados com justificativa (#26, #27).
+
+### Composição da equipe
+
+| Integrante | Entrada | Como |
+|---|---|---|
+| Renzo Machado | 25/11/2026 | criou o repositório e conduziu o desenvolvimento individual até 04/12/2026 |
+| Eric Kelvin da Silva | 05/12/2026, 19:19 UTC | aceitou o convite de colaborador (permissão *Write*) |
+| Kaio Vinícius Aguiar França | 05/12/2026, 19:15 UTC | aceitou o convite de colaborador (permissão *Write*) |
+
+Todo o conteúdo das seções 6 a 8 (pipelines, releases, deploys e rollbacks) é anterior a 05/12/2026 e foi produzido no período individual. O histórico **não** foi reescrito e nenhuma contribuição anterior foi atribuída aos novos integrantes. A participação de cada um a partir de 05/12/2026 fica registrada nos PRs e nas revisões feitos com a própria conta, verificáveis no repositório.
 
 ## 4. Pipeline
 
@@ -113,10 +126,10 @@ Saídas completas em `docs/evidence/deploy-rollback.md`.
 
 - **Segurança:** Push Protection; Gitleaks sem vazamentos; NuGet Audit sem pacotes vulneráveis; Trivy com 0 vulnerabilidades CRITICAL/HIGH; contêiner não-root com sistema de arquivos somente leitura e `cap_drop: ALL`; senha obrigatória sem valor padrão; actions fixadas por SHA; menor privilégio no `GITHUB_TOKEN`.
 - **Observabilidade:**
-  - `/health/live`, `/health/ready` e `/health` (com versão);
-  - logs JSON com `traceId`;
-  - banco indisponível → **503 `DATABASE_UNAVAILABLE`** e contêiner `unhealthy`;
-  - `/metrics` com métricas HTTP e de fluxo Kanban.
+    - `/health/live`, `/health/ready` e `/health` (com versão);
+    - logs JSON com `traceId`;
+    - banco indisponível → **503 `DATABASE_UNAVAILABLE`** e contêiner `unhealthy`;
+    - `/metrics` com métricas HTTP e de fluxo Kanban.
 
 ## 10. Transparência
 
