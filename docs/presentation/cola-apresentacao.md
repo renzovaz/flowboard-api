@@ -564,7 +564,7 @@ Execuções reais documentadas em `docs/evidence/deploy-rollback.md`: implantaç
 
 | Recurso | O que é | Onde | Como mostrar |
 |---|---|---|---|
-| **Logs estruturados** | cada linha de log é um JSON com data em UTC, nível, mensagem e escopo | `src/FlowBoard.Api/Infrastructure/Observability/LoggingSetup.cs` (`AddJsonConsole`) | `$C logs api --no-log-prefix \| tail` |
+| **Logs estruturados** | cada linha de log é um JSON com data em UTC, nível, mensagem e escopo | `src/FlowBoard.Api/Infrastructure/Observability/LoggingSetup.cs` (`AddJsonConsole`) | `compose logs api --no-log-prefix \| tail` |
 | **Eventos de log** | IDs fixos: 1001 `StoryMoved`, 1002 `WipLimitRejected`, 1003 `CapacityExceeded`, 2001 `DatabaseUnavailable`, 2004 `WaitingForDatabase`, 3001 Swagger em produção | `src/FlowBoard.Api/Services/StoryService.cs`, `src/FlowBoard.Api/Infrastructure/ErrorHandling/GlobalExceptionHandler.cs`, `src/FlowBoard.Api/Infrastructure/Database/DatabaseSetup.cs`, `src/FlowBoard.Api/Infrastructure/ServiceRegistration.cs` | `docs/observability.md` |
 | **TraceId** | identificador único de cada requisição; aparece na resposta de erro e no log | `src/FlowBoard.Api/Infrastructure/ErrorHandling/ProblemDetailsSetup.cs` | comparar o `traceId` da resposta com o do log |
 | **Problem Details** | formato padrão de erro (RFC 9457): `type`, `title`, `status`, `detail`, mais `errorCode` e `traceId` | `src/FlowBoard.Api/Infrastructure/ErrorHandling/GlobalExceptionHandler.cs` | qualquer erro 4xx/5xx |
@@ -577,15 +577,15 @@ Execuções reais documentadas em `docs/evidence/deploy-rollback.md`: implantaç
 ### Demonstrar uma falha do PostgreSQL
 
 ```bash
-C="docker compose -f deploy/compose.yaml --env-file deploy/.env --env-file deploy/state/image.env"
-$C stop db
+compose() { docker compose -f deploy/compose.yaml --env-file deploy/.env --env-file deploy/state/image.env "$@"; }
+compose stop db
 curl -s localhost:8080/api/teams | jq                         # 503 DATABASE_UNAVAILABLE + traceId
 curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/health/ready   # 503
-$C logs api --no-log-prefix | grep DatabaseUnavailable | tail -1     # mesmo traceId
-$C start db                                                   # a API se recupera sozinha
+compose logs api --no-log-prefix | grep DatabaseUnavailable | tail -1     # mesmo traceId
+compose start db                                                   # a API se recupera sozinha
 ```
 
-O contêiner só aparece como `unhealthy` no `$C ps` depois de 3 checagens com falha, o que pode levar até cerca de 1,5 minuto.
+O contêiner só aparece como `unhealthy` no `compose ps` depois de 3 checagens com falha, o que pode levar até cerca de 1,5 minuto.
 
 ### Segurança: resumo para falar
 
@@ -600,7 +600,7 @@ O contêiner só aparece como `unhealthy` no `$C ps` depois de 3 checagens com f
 > - Confirmar `curl -s localhost:8080/health` → `1.0.0`.
 > - **Não** rodar o `scripts/seed-demo.sh`: os dados já existem.
 > - Se ensaiaram e alteraram os dados, voltar ao estado inicial com:
->   `C="docker compose -f deploy/compose.yaml --env-file deploy/.env --env-file deploy/state/image.env"; $C down -v; $C up -d --wait; ./scripts/seed-demo.sh`
+>   `compose() { docker compose -f deploy/compose.yaml --env-file deploy/.env --env-file deploy/state/image.env "$@"; }; compose down -v; compose up -d --wait; ./scripts/seed-demo.sh`
 >   **Atenção: isso apaga os dados de demonstração.**
 > - Abrir no navegador: Actions, PR #29, PR #35, Release v1.1.0, GHCR e `/swagger`.
 
@@ -615,7 +615,7 @@ O contêiner só aparece como `unhealthy` no `$C ps` depois de 3 checagens com f
 
 - **O que falar:** "A aplicação roda a partir da imagem que o pipeline publicou: um contêiner da API e um do PostgreSQL."
 - **O que abrir:** terminal na pasta do projeto.
-- **O que demonstrar:** `$C ps` (os dois `healthy`) e `curl -s localhost:8080/health | jq` (versão `1.0.0`).
+- **O que demonstrar:** `compose ps` (os dois `healthy`) e `curl -s localhost:8080/health | jq` (versão `1.0.0`).
 - **O que preciso entender:** o health check testa o banco, e a versão vem gravada no binário pelo pipeline.
 
 ### 3. Arquitetura — 1 min
