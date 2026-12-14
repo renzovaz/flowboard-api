@@ -1,0 +1,133 @@
+# FlowBoard API - comandos da apresentação (Mac). Copie daqui, um bloco por vez.
+# Linhas terminadas em \ continuam na linha de baixo: copie o bloco inteiro.
+
+# ===== Passo 0 — Preparar o Terminal e conferir o ambiente =====
+cd ~/flowboard-api
+compose() { docker compose -f deploy/compose.yaml --env-file deploy/.env --env-file deploy/state/image.env "$@"; }
+curl -s localhost:8080/health | jq '{status, version}'
+curl -s localhost:8080/api/teams/1/board | jq '.columns[] | {status, count}'
+
+# ===== Passo 2 — Aplicação no ar =====
+compose ps
+curl -s localhost:8080/health | jq
+
+# ===== Passo 3 — Swagger (no navegador) (JSON para colar no Swagger) =====
+{ "name": "Equipe da Turma", "capacityPoints": 20, "wipLimitInProgress": 3, "wipLimitReview": 2 }
+
+# ===== Passo 4 — Priorização WSJF (R7) =====
+curl -s localhost:8080/api/program-increments/1/features \
+  | jq '.[] | {title, wsjf, costOfDelay}'
+
+# ===== Passo 5 — Fluxo Kanban (R1): mover a Story 6 =====
+curl -s localhost:8080/api/teams/1/board | jq '.columns[] | {status, wipLimit, count}'
+curl -s -X PATCH localhost:8080/api/stories/6/status \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"InProgress"}' \
+  | jq '{id, title, status}'
+
+# ===== Passo 6 — Limite de WIP (R2): a 4ª Story é recusada =====
+curl -s -X PATCH localhost:8080/api/stories/7/status \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"InProgress"}' \
+  | jq
+
+# ===== Passo 7 — Definition of Ready (R3) e capacidade (R5) =====
+curl -s -X PATCH localhost:8080/api/stories/10/status \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"Ready"}' \
+  | jq '{status, errorCode, missingCriteria}'
+
+# ===== Passo 7 — Definition of Ready (R3) e capacidade (R5) =====
+curl -s -X POST localhost:8080/api/features/1/stories \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Story grande demais",
+       "acceptanceCriteria":"Dado o cenário, quando agir, então funciona",
+       "storyPoints":8,"teamId":1,"iteration":1}' \
+  | jq '{status, errorCode, detail}'
+
+# ===== Passo 7 — Definition of Ready (R3) e capacidade (R5) =====
+# R6: Story na iteração IP (a 5ª) → 422 IP_ITERATION_NOT_PLANNABLE
+curl -s -X POST localhost:8080/api/features/1/stories \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Story na IP",
+       "acceptanceCriteria":"Dado o cenário, quando agir, então funciona",
+       "storyPoints":2,"teamId":1,"iteration":5}' \
+  | jq '{status, errorCode}'
+# R4: pontos fora de Fibonacci → 422 INVALID_STORY_POINTS
+curl -s -X POST localhost:8080/api/features/1/stories \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Pontos inválidos","storyPoints":4}' \
+  | jq '{status, errorCode}'
+# R1: transição inválida (Done → Ready) → 409 INVALID_TRANSITION
+curl -s -X PATCH localhost:8080/api/stories/1/status \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"Ready"}' \
+  | jq '{status, errorCode}'
+# R8: progresso do PI → 25% geral
+curl -s localhost:8080/api/program-increments/1/progress | jq '.overall'
+
+# ===== Passo 8 — Testes (rodando no Mac) =====
+dotnet test tests/FlowBoard.UnitTests -c Release --no-build \
+  /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura \
+  "/p:Include=[FlowBoard.Api]FlowBoard.Api.Domain.*" \
+  /p:Threshold=80 /p:ThresholdType=line
+
+# ===== Passo 8 — Testes (rodando no Mac) =====
+dotnet test tests/FlowBoard.IntegrationTests -c Release --no-build
+
+# ===== Passo 12 — Deploy da versão 1.1.0 =====
+./scripts/deploy.sh 1.1.0
+
+# ===== Passo 12 — Deploy da versão 1.1.0 =====
+curl -s localhost:8080/health | jq '{status, version}'
+curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/metrics
+curl -s localhost:8080/api/teams/1/board | jq '.columns[] | {status, count}'
+
+# ===== Passo 13 — Rollback para a 1.0.0 =====
+./scripts/rollback.sh
+
+# ===== Passo 13 — Rollback para a 1.0.0 =====
+curl -s localhost:8080/health | jq '{status, version}'
+curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/metrics
+cat deploy/state/deployments.log
+
+# ===== Passo 14 — Detectar falha depois do deploy (banco parado) =====
+compose stop db
+curl -s localhost:8080/api/teams | jq
+curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/health/ready
+compose logs api --no-log-prefix | grep DatabaseUnavailable | tail -1
+
+# ===== Passo 14 — Detectar falha depois do deploy (banco parado) =====
+compose start db
+sleep 10
+curl -s localhost:8080/health | jq '{status, version}'
+
+# ===== Reset — voltar ao estado inicial (depois de um ensaio) =====
+cd ~/flowboard-api
+curl -s localhost:8080/health | jq '.version'
+./scripts/rollback.sh
+
+# ===== Reset — voltar ao estado inicial (depois de um ensaio) =====
+cd ~/flowboard-api
+compose() { docker compose -f deploy/compose.yaml --env-file deploy/.env --env-file deploy/state/image.env "$@"; }
+compose down -v
+compose up -d --wait
+./scripts/seed-demo.sh
+curl -s localhost:8080/health | jq '{status, version}'
+
+# ===== Preparação do .NET (uma vez, antes da aula) =====
+cd ~/flowboard-api
+git pull
+curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+bash /tmp/dotnet-install.sh --version 10.0.404
+echo 'export DOTNET_ROOT="$HOME/.dotnet"; export PATH="$PATH:$HOME/.dotnet"' >> ~/.zshrc
+source ~/.zshrc
+dotnet --version
+
+# ===== Preparação do .NET (uma vez, antes da aula) =====
+cd ~/flowboard-api
+docker pull --platform linux/arm64 postgres:17-alpine
+dotnet restore FlowBoard.slnx
+dotnet build FlowBoard.slnx -c Release --no-restore
+dotnet test tests/FlowBoard.UnitTests -c Release --no-build
+dotnet test tests/FlowBoard.IntegrationTests -c Release --no-build
